@@ -73,6 +73,7 @@ def raw_tensors() -> dict[str, np.ndarray]:
 
 
 MIN_EIGENVALUE = 1.0  # GPa: the precision of the MP tensors; below it a tensor is numerically singular
+MIN_GAP_N = 0.5          # eV: smallest PBE gap for which the refractive index is used (PBE eps_inf diverges as the gap closes)
 
 
 def born_stable(c: np.ndarray) -> bool:
@@ -129,7 +130,12 @@ def main() -> None:
     t["band_gap"] = s.band_gap
     t["is_metal"] = s.is_metal.map({True: 1, False: 0})
     t["is_gap_direct"] = s.is_gap_direct.map({True: 1, False: 0}).where(s.band_gap > 0)
-    t["refractive_index"] = s.n
+    # the electronic dielectric constant, and with it n, diverges as the gap closes and is not
+    # defined for a metal: n only for materials with a PBE gap of at least MIN_GAP_N
+    t["refractive_index"] = s.n.where(s.band_gap >= MIN_GAP_N)
+    report.append(f"refractive index: {int(s.n.notna().sum())} materials with a value, "
+                  f"{int((s.n.notna() & ~(s.band_gap >= MIN_GAP_N)).sum())} removed with a PBE gap below "
+                  f"{MIN_GAP_N:g} eV, {int(t.refractive_index.notna().sum())} kept")
     report.append(f"MP summary missing for {int(s.band_gap.isna().sum())} materials "
                   "(ids no longer in the MP database): their MP targets are empty")
 

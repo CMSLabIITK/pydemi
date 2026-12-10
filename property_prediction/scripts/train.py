@@ -1,7 +1,13 @@
 """The property models of the paper: for each of the 17 properties (and the two columns of
-Kumar et al. used in the comparison of Table 4), three models on the 54 pydemi descriptors,
-with the split of Kumar et al., J. Chem. Inf. Model. 66, 7113 (2026): train 4,847 / val 606 /
-test 606.
+Kumar et al. used in the comparison of Table 4), three models on the 54 pydemi descriptors.
+
+Split (SPLIT): the default ``density`` makes the 605 test structures of the density model
+(ChargE3Net) the test set, so that every property model is tested on structures that neither
+it nor the density model saw, and Table 3 and the DFT route of Fig. 5 are the same models on
+the same structures. Training and validation are the split of Kumar et al., J. Chem. Inf.
+Model. 66, 7113 (2026) without the 605, with the 543 structures of its test split that are
+not among them added to training: train 4,908 / val 546 / test 605. ``kumar`` keeps the split
+as distributed (train 4,847 / val 606 / test 606); the comparison of Table 4 uses it.
 
 Models
     ridge  standardised linear model (logistic for classes); alpha / C picked on val
@@ -12,12 +18,12 @@ used for choosing anything. Seeds vary bagging and column sampling only: the spl
 
 One job per target, resumable: results/study_v2/jobs/<target>__desc.json
 holds the metrics, best parameters, test predictions and SHAP importances; the LightGBM
-boosters go to results/study_v2/models/.
+boosters go to results/study_v2/models/. The Kumar-split results are in results/kumar_split/.
 
     OMP_NUM_THREADS=1 nice -n 10 python scripts/train.py           # 4 workers x 4 threads
     N_TRIALS=2 SEEDS=1 ONLY=bulk_modulus OUT=results/smoke python scripts/train.py
 
-Held-out chemical systems (SPLIT): the test split is unchanged; ``system`` drops from train
+Held-out chemical systems (SPLIT, on the Kumar split): the test split is unchanged; ``system`` drops from train
 and val every structure whose chemical system (set of elements) occurs in the test split
 (325 train, 40 val), so that every test structure is of an unseen system; ``control`` drops
 as many train and val structures at random (seed 0), to separate the unseen systems from
@@ -62,7 +68,9 @@ THREADS = int(os.environ.get("THREADS", "4"))
 N_TRIALS = int(os.environ.get("N_TRIALS", "50"))
 SEEDS = list(range(int(os.environ.get("SEEDS", "5"))))
 ONLY = [s for s in os.environ.get("ONLY", "").split(",") if s]
-SPLIT = os.environ.get("SPLIT", "kumar")
+SPLIT = os.environ.get("SPLIT", "density")
+# the 605 test structures of the density model (ChargE3Net), with their predicted-density descriptors
+DENSITY_TEST = DATA / "descriptors_chargE3net_test605.csv"
 MAX_ROUNDS, PATIENCE = 10000, 200
 
 # label, symbol, group, transform for training, lower bound of the prediction
@@ -115,6 +123,9 @@ def load() -> tuple[pd.DataFrame, dict[str, list[str]], pd.DataFrame]:
     meta = pd.read_csv(DATA / "targets_columns.csv").set_index("column")
     for k, v in EXTRA.items():
         meta.loc[k, ["units", "task", "source"]] = [v[5], "regression", f"properties.csv ({v[6]})"]
+    if SPLIT == "density":
+        held = d.structure.isin(set(pd.read_csv(DENSITY_TEST, usecols=["structure"]).structure))
+        d["split"] = np.where(held, "test", np.where(d.split == "test", "train", d.split))
     return d, {"desc": list(pydemi.descriptor_names())}, meta
 
 
@@ -124,10 +135,10 @@ def chemical_system(formula: str) -> str:
 
 def kept(d: pd.DataFrame) -> np.ndarray:
     """Structures used for training and validation under SPLIT (the test split is never dropped)."""
-    if SPLIT not in ("kumar", "system", "control"):
-        raise ValueError(f"SPLIT must be kumar, system or control, got {SPLIT!r}")
+    if SPLIT not in ("density", "kumar", "system", "control"):
+        raise ValueError(f"SPLIT must be density, kumar, system or control, got {SPLIT!r}")
     keep = np.ones(len(d), dtype=bool)
-    if SPLIT == "kumar":
+    if SPLIT in ("density", "kumar"):
         return keep
     sys_ = d.formula.map(chemical_system)
     shared = (d.split != "test").to_numpy() & sys_.isin(set(sys_[d.split == "test"])).to_numpy()

@@ -68,14 +68,15 @@ def main() -> None:
     else:
         top = {}
         with ProcessPoolExecutor(train.WORKERS) as pool:
-            jobs = {t: pool.submit(ranking, t, d, sets["desc"]) for t in train.TARGETS}
+            jobs = {t: pool.submit(ranking, t, d, sets["desc"]) for t in train.TARGETS
+                    if any(STUDY.glob(f"models/{t}__desc__s*.txt.gz"))}
             for t, f in jobs.items():
                 r = f.result()
                 top[t] = {"features": [n for n, _ in r[:K]], "share": [s for _, s in r[:K]],
                           "share_top": sum(s for _, s in r[:K]), "ranking": r}
                 logging.info(f"ranked {t}: top {K} carry {100 * top[t]['share_top']:.0f} % of mean |SHAP|")
         path.write_text(json.dumps(top, indent=1))
-    todo = [t for t in train.TARGETS if (not train.ONLY or t in train.ONLY)
+    todo = [t for t in train.TARGETS if t in top and (not train.ONLY or t in train.ONLY)
             and not (out / "jobs" / f"{t}__top10.json").exists()]
     todo.sort(key=lambda t: -d[t].notna().sum())
     logging.info(f"{len(todo)} jobs, top {K} by train-set SHAP, {train.WORKERS} workers x "

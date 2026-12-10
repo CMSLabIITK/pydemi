@@ -2,8 +2,11 @@
 
 The scripts that train and evaluate the property models of the paper: 17 properties
 predicted from the 54 pydemi descriptors, on the 6,059 VASP charge densities of
-Kumar et al., J. Chem. Inf. Model. 66, 7113 (2026), with the training, validation and test
-split distributed with that dataset (4,847 / 606 / 606).
+Kumar et al., J. Chem. Inf. Model. 66, 7113 (2026). The test set is the 605 test structures
+of the density model (ChargE3Net); the other structures keep their place in the split
+distributed with the dataset, whose test structures join training (4,908 / 546 / 605). The
+comparison of Table 4 uses the split as distributed (4,847 / 606 / 606, `SPLIT=kumar`); its
+results are in `results/kumar_split/`.
 
 ```
 scripts/      every step below
@@ -37,6 +40,7 @@ python redundancy/scripts/redundancy.py       # 7. correlated descriptors (train
 python redundancy/scripts/train_sets.py       #    retrain without them
 python redundancy/scripts/compare.py          #    change in test score, bootstrap intervals
 python scripts/train_mlheldout.py             # 8. property models on DFT vs predicted densities
+python scripts/random_splits.py               # 8b. scores over 40 random splits (FS=top10 for the ten)
 python scripts/build_bundle.py                # 9. the models shipped with pydemi
 python scripts/make_deposit.py                # 10. the data files of the paper -> data/deposit/
 ```
@@ -53,6 +57,8 @@ python scripts/make_deposit.py                # 10. the data files of the paper 
      and C44 only where the stiffness tensor is mechanically stable, its smallest eigenvalue
      above 1 GPa (5,791).
    - The direct-gap label is defined only for materials with a gap (1,836).
+   - The refractive index is used only for a PBE gap of at least 0.5 eV (1,124 of 1,362);
+     below it the DFPT eps_inf diverges (n up to 25.9 for a 0.11 eV gap).
 4. **Models.** `train.py` trains, for each property, a ridge (logistic) model, a random
    forest (500 trees) and LightGBM (50 Optuna trials on the validation set, early stopping);
    the random forest and LightGBM are refitted with five seeds, and the test set is scored
@@ -63,9 +69,14 @@ python scripts/make_deposit.py                # 10. the data files of the paper 
 6. **Ten descriptors.** `train_top10.py` ranks the descriptors of each property by their
    mean |SHAP| in the LightGBM models on the training set and retrains on the ten highest.
 7. **Correlated descriptors.** See `redundancy/README.md`.
-8. **Predicted densities.** `train_mlheldout.py` makes the 605 test structures of the
-   density model the test set, retrains the 17 models without them and applies them to the
-   descriptors of the DFT and of the ChargE3Net-predicted densities.
+8. **Predicted densities.** `train_mlheldout.py` applies the models of step 4, whose test set
+   is the 605 test structures of the density model, to the descriptors of their DFT and of
+   their ChargE3Net-predicted densities; the DFT route reproduces the scores of step 4.
+   `random_splits.py` repeats the protocol of step 4 (tuned parameters kept fixed) on 40
+   random splits of the same sizes, for all descriptors and (`FS=top10`) for the ten, and
+   gives the mean and standard deviation of the scores (Table 3 and Fig. 4 of the paper)
+   -> `results/study_v2_random[_top10]/`. `rerun_v3.sh` and `rerun_n.sh` are the chains
+   that produced the current results.
 9. **Shipped models.** `build_bundle.py` writes the seed-0 LightGBM model of each property,
    with its test scores, into `src/pydemi/properties_v2.json.xz`, which `pydemi.props` and
    the graphical interface read.

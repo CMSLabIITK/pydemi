@@ -29,7 +29,10 @@ PROPS = ["bulk_modulus", "shear_modulus", "youngs_modulus", "C11", "C12", "C44",
 
 
 def main() -> None:
-    d = pd.read_csv(ROOT / "data/dataset.csv")
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import train                       # the split of the property models (SPLIT, default density)
+    d, _, _ = train.load()
     tr = d[d.split == "train"]
     cat = pydemi.catalogue().set_index("name")
     names = list(pydemi.descriptor_names())
