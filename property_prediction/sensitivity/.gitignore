@@ -1,0 +1,5 @@
+results/
+results_v1/
+paper_removed_*/
+*.log
+__pycache__/
