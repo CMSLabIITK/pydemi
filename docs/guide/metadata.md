@@ -23,7 +23,7 @@ The same keys are the metadata columns of `pydemi batch` and the `metadata` obje
 | `<name>__flag` | 0 | 1 if that descriptor took its special-case value |
 | `sentinels` | (empty) | `name:case;…` for every flagged descriptor |
 | `wall_time_s` | 7.2 | time of the call |
-| `pydemi_version` | `0.4.0` | |
+| `pydemi_version` | `0.5.0` | |
 | `error` | (empty) | the error message of a failed batch row |
 
 ## Special cases (sentinels)

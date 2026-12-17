@@ -5,16 +5,16 @@ describes it.
 
 **Software.** S. K. Maurya, *pydemi: interpretable, fixed-length descriptors from a VASP
 CHGCAR*, version {{ version }}, Zenodo,
-[doi:10.5281/zenodo.24415538](https://doi.org/10.5281/zenodo.24415538).
+[doi:10.5281/zenodo.25338814](https://doi.org/10.5281/zenodo.25338814).
 
 ```bibtex
 @software{pydemi,
   author    = {Maurya, Shubham Kumar},
   title     = {pydemi: interpretable, fixed-length descriptors from a VASP CHGCAR},
-  version   = {0.4.0},
+  version   = {0.5.0},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24415538},
+  doi       = {10.5281/zenodo.25338814},
   url       = {https://github.com/CMSLabIITK/pydemi}
 }
 ```
@@ -22,6 +22,7 @@ CHGCAR*, version {{ version }}, Zenodo,
 | version | DOI |
 |---|---|
 | all versions (always resolves to the latest) | [10.5281/zenodo.22995680](https://doi.org/10.5281/zenodo.22995680) |
+| 0.5.0 | [10.5281/zenodo.25338814](https://doi.org/10.5281/zenodo.25338814) |
 | 0.4.0 | [10.5281/zenodo.24415538](https://doi.org/10.5281/zenodo.24415538) |
 | 0.3.0 | [10.5281/zenodo.23952610](https://doi.org/10.5281/zenodo.23952610) |
 | 0.2.2 | [10.5281/zenodo.23891115](https://doi.org/10.5281/zenodo.23891115) |
