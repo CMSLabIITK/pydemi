@@ -1,7 +1,10 @@
 # 5. Property estimates
 
-pydemi ships LightGBM models of 17 properties that read the **54 descriptors alone**, with no
-composition or structure features. They are the models of the pydemi paper.
+pydemi ships LightGBM models of 17 properties that read **25 of the descriptors alone**, with
+no composition or structure features. They are the models of the pydemi paper, which uses the
+54 descriptors without the redundant ones (pairs that rank the materials almost identically).
+`featurize` still returns all 54, and `predict` takes that dict and reads the 25 it needs.
+`props.load().features` lists them.
 
 ```bash
 pip install "pydemi[props]"     # macOS: brew install libomp
@@ -19,7 +22,8 @@ props.outside_range(feats)            # descriptors outside the 1st-99th percent
 ## The models
 
 Trained on the 6,059-structure dataset of Kumar et al., *J. Chem. Inf. Model.* **66**, 7113
-(2026) (train 4,847, validation 606, test 606), with targets from that dataset and from the
+(2026) (train 4,908, validation 546, test 605; the test set is that of the density model,
+see {doc}`predicted-densities`), with targets from that dataset and from the
 Materials Project (Jain et al., *APL Mater.* **1**, 011002 (2013), CC BY 4.0). Test scores are
 the mean over five seeds; the MAE is the typical error shown in the interface.
 
@@ -32,17 +36,17 @@ covers only materials with a gap, and the refractive index is known for the fewe
 
 ## A worked example: GaAs
 
-GaAs (`mp-2534`) is in the **test** set: the models never saw it during training. Its
-estimates against its DFT values:
+GaAs (`mp-2534`) is in the **training** set, so its estimates are close to its DFT values by
+construction and say little about accuracy; the test scores above do. Its estimates against
+its DFT values:
 
 ```{include} ../_generated/md/gaas_properties.md
 ```
 
-The elastic moduli are within the typical error. The PBE band gap is overestimated by about
-twice the typical error, and the direct-gap classifier calls it indirect (probability of
-direct 0.37), while PBE gives a direct gap at Γ. The interface also flags that one descriptor
-of GaAs, `sign_lambda2_rho_mean`, lies outside the central 98 % of the training materials,
-which is a reason for caution.
+Even for a training material the direct-gap classifier is unsure (probability of direct
+0.56, while PBE gives a direct gap at Γ): it is the weakest of the models. The interface also
+flags that one descriptor of GaAs, `sign_lambda2_rho_mean`, lies outside the central 98 % of
+the training materials, which is a reason for caution.
 
 ```{important}
 The estimates are not DFT values. The models were trained on densities from the PAW
@@ -55,9 +59,10 @@ accurate.
 
 ```python
 b = props.load()                      # the shipped bundle (cached)
-b.name, b.split                       # 'v2 (tuned LightGBM, descriptors only)', 'train 4847 / val 606 / test 606'
+b.name, b.split                       # 'v2 (tuned LightGBM, 25 descriptors)', 'train 4908 / val 546 / test 605'
+b.features                            # the 25 descriptors the models read
 t = b.targets["bulk_modulus"]
-t.units, t.score, t.error             # 'GPa', ('R²', 0.951), 9.54
+t.units, t.score, t.error             # 'GPa', ('R²', 0.957), 10.1
 t.importance                          # descriptor -> mean |SHAP| on the test set
 b.match(feats)                        # the dataset material with these descriptors, if any
 ```

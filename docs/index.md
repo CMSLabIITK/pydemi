@@ -30,7 +30,7 @@ when there is no DFT calculation, a density predicted from the crystal structure
 <div class="big-number">1 file</div><div class="big-label">the CHGCAR: no POTCAR, OUTCAR or AECCAR</div>
 :::
 :::{grid-item}
-<div class="big-number">17</div><div class="big-label">property models (test R² mostly 0.86–0.95)</div>
+<div class="big-number">17</div><div class="big-label">property models (test R² 0.82–0.96)</div>
 :::
 :::{grid-item}
 <div class="big-number">3 ways</div><div class="big-label">Python, command line, graphical interface</div>

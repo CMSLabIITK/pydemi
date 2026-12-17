@@ -51,11 +51,12 @@ interactive figure: see {doc}`../descriptors/index`.
 ```python
 from pydemi import props               # pip install "pydemi[props]"
 p = props.predict(feats)
-p["bulk_modulus"], p["band_gap"]       # (67.4 GPa, 0.62 eV)
+p["bulk_modulus"], p["band_gap"]       # (61.8 GPa, 0.20 eV)
 ```
 
-GaAs is in the test set of the models, so this is a fair check: its DFT bulk modulus is
-60.7 GPa and its PBE gap 0.18 eV ({doc}`../tutorials/properties`).
+Its DFT bulk modulus is 60.7 GPa and its PBE gap 0.18 eV. GaAs is in the training set of the
+models, so the close agreement is expected; the test scores are in
+{doc}`../tutorials/properties`.
 
 ## 5. Do the same from the command line or the browser
 

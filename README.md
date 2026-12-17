@@ -120,16 +120,16 @@ If you use predicted densities, please cite ChargE3Net as well as pydemi.
 
 ## Property estimates
 
-pydemi ships LightGBM models of 17 properties that read the descriptors alone, trained on
+pydemi ships LightGBM models of 17 properties that read 25 of the 54 descriptors alone (the
+54 without the redundant ones; `featurize` still computes all 54), trained on
 the dataset of Kumar et al., J. Chem. Inf. Model. 66, 7113 (2026) (6,059 structures; train
-4,847, validation 606, test 606) with targets
+4,908, validation 546, test 605) with targets
 from the Materials Project (Jain et al., APL Mater. 1, 011002 (2013); CC BY 4.0): the bulk,
 shear and Young's moduli, C11, C12 and C44, the Debye temperature, the two sound velocities,
 the Clarke and Cahill minimum thermal conductivities, the formation and cohesive energies,
 the PBE band gap, whether a material is a metal and whether its gap is direct, and the
-refractive index. Most have a test R² between 0.85 and 0.95 (bulk modulus 0.95, band gap
-0.85); the refractive index (0.76) and the direct-gap classification (ROC-AUC 0.79) are the
-weakest. These are the models of the pydemi paper. The estimates are not DFT values.
+refractive index. The regressions have a test R² between 0.82 and 0.96 (bulk modulus 0.96,
+band gap 0.87); the direct-gap classification (ROC-AUC 0.72) is the weakest. These are the models of the pydemi paper. The estimates are not DFT values.
 The models were trained on densities computed with the PAW datasets of that dataset; for
 densities computed with other PAW datasets, such as those of the Materials Project, the
 estimates can be less accurate.

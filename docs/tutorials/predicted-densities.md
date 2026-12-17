@@ -50,8 +50,7 @@ pydemi.write_volumetric("GaAs_pred.CHGCAR", vd.structure, [vd.rho.data])
 
 ## How close is it? GaAs, DFT against predicted
 
-GaAs is one of the held-out structures of the property models. Its prediction against the
-VASP CHGCAR on the same grid:
+GaAs, predicted against the VASP CHGCAR on the same grid:
 
 - **density error (NMAPE): 0.40 %**, better than the average of the test set;
 - **descriptors**: 37 of the 54 within 1 %, 6 differ by more than 5 %; median difference
@@ -83,11 +82,12 @@ props.predict(pydemi.featurize(vd))
 ```{include} ../_generated/md/gaas_ml_props.md
 ```
 
-For GaAs the two sets of estimates agree to about the typical error of the models: the
-largest change is the bulk modulus, 10 GPa or about one MAE. Against the DFT values the
-picture is mixed. The predicted density brings the bulk modulus, Debye temperature, sound
-velocities and refractive index closer, and moves Young's modulus and C11 further away. That
-is one material. On the 605 held-out structures the pydemi paper found the two routes nearly
+For GaAs the two sets of estimates agree within the typical error of the models: every
+change is below one MAE, the largest being the longitudinal sound velocity (0.8 MAE) and the
+bulk modulus (6.5 GPa, 0.6 MAE). GaAs is in the training set of the property models, so the
+estimates from its DFT density sit almost on the DFT values, and those from the predicted
+density are further away for every property but the Clarke conductivity. That is one
+material, and a training one. On the 605 held-out structures the pydemi paper found the two routes nearly
 equally accurate, which is the point: **no DFT calculation is needed** to get the
 descriptors and the estimates.
 

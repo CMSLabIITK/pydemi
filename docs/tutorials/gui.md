@@ -85,8 +85,8 @@ entry of {doc}`../descriptors/index` embeds the same figure for a real material.
 The 17 property estimates, each with the typical error and the test score of its model.
 Select a row for the parity plot of the model on the test set and the descriptors it relies
 on most (mean |SHAP|). When the open file is a material of the training dataset, its DFT
-values are shown alongside, with its split. GaAs is in the **test** set, so the comparison
-above is a genuine check. A warning lists the descriptors that lie outside the 1st to 99th
+values are shown alongside, with its split. GaAs is in the **training** set, so the close
+agreement above is expected, not a test of accuracy. A warning lists the descriptors that lie outside the 1st to 99th
 percentile of the training materials, where an estimate is less reliable. See
 {doc}`properties`.
 

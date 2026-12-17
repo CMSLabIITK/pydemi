@@ -42,7 +42,7 @@ the shipped bulk-modulus model leans most on `rho_perc_c`, `rho_mid_mean`, `rho_
 `f_int`: how well the charge connects through the crystal, how much of it sits in the bonds,
 and how densely the space between the atoms is filled. Look up any name in
 {doc}`../descriptors/index`. In the pydemi paper, ten descriptors per property were almost as
-good as all 54.
+good as all 25 that the models use.
 
 ## Good practice
 

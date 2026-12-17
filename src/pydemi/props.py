@@ -6,7 +6,8 @@ predictions. ``load`` reads a bundle, ``predict`` turns a descriptor dict into o
 property.
 
 pydemi ships one bundle, ``properties_v2.json.xz``: LightGBM models of 17 properties trained
-on the descriptors alone, on the CMS Lab dataset with targets from the Materials Project
+on 25 of the 54 descriptors alone (the 54 without the redundant ones, as in the pydemi paper;
+``predict`` takes the full dict from ``featurize`` and reads only these), on the CMS Lab dataset with targets from the Materials Project
 (written by ``property_prediction/scripts/build_bundle.py``). ``PYDEMI_PROPERTY_MODEL`` points
 at another.
 """

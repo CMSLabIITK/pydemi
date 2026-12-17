@@ -10,8 +10,13 @@ dropped, which roughly halves the size; the script checks that the trimmed model
 identical predictions. The bundle is xz-compressed and copied into the package, where
 pydemi.props and the GUI read it.
 
-    python scripts/build_bundle.py    # writes results/study_v2/properties_v2.json.xz
+    python scripts/build_bundle.py    # writes <STUDY>/properties_v2.json.xz
                                       # and src/pydemi/properties_v2.json.xz
+
+The shipped bundle uses the 25 descriptors of the paper (the 54 without the redundant ones,
+redundancy/results_25/sets.json, key no_redundant), trained by redundancy/scripts/train_sets.py;
+these are the defaults. pydemi still computes all 54 descriptors; the models read these 25.
+STUDY=results/study_v2 SET=desc SETFILE= builds the older 54-descriptor bundle.
 """
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ from __future__ import annotations
 import gzip
 import json
 import lzma
+import os
 import shutil
 import sys
 from datetime import date
@@ -34,9 +40,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from train import PROPS, SHOW, load  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDY = ROOT / "results" / "study_v2"
+STUDY = ROOT / os.environ.get("STUDY", "redundancy/results_25/train")
 KEEP = tuple(PROPS)
-SET = "desc"
+SET = os.environ.get("SET", "no_redundant")
+SETFILE = os.environ.get("SETFILE", "redundancy/results_25/sets.json")
 PACKAGE = ROOT.parent / "src" / "pydemi"
 # per-node training statistics and the tree-size index: not read by predict
 UNUSED = ("split_gain=", "internal_value=", "internal_weight=", "internal_count=",
@@ -57,12 +64,12 @@ def trim(model: str, n_features: int) -> str:
 
 def main() -> None:
     d, sets, meta = load()
-    desc = sets["desc"]
+    desc = json.loads((ROOT / SETFILE).read_text())[SET] if SETFILE else sets[SET]
     train = (d.split == "train").to_numpy()
     X = d[desc].astype(float)
     lo, hi = X[train].quantile(0.01), X[train].quantile(0.99)
     bundle: dict = {
-        "name": "v2 (tuned LightGBM, descriptors only)",
+        "name": f"v2 (tuned LightGBM, {len(desc)} descriptors)",
         "created": date.today().isoformat(),
         "pydemi": pydemi.__version__, "lightgbm": lgb.__version__,
         "data": "CMS Lab 6,059-structure dataset; targets from properties.csv and Materials Project "
