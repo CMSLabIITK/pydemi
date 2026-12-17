@@ -568,7 +568,8 @@ def _view_properties(label: str, feats: dict) -> None:
                    f"{P.inputs_text(bundle)}, not DFT values."
                    + (f" ⚠ {n_weak} weak models (test R² below {P.WEAK_R2}) give rough "
                       "indications only." if n_weak else "")
-                   + (f" :material/warning: {len(far)} descriptors lie outside the range of the "
+                   + (f" :material/warning: {len(far)} "
+                      f"{'descriptor lies' if len(far) == 1 else 'descriptors lie'} outside the range of the "
                       f"training materials ({', '.join(map(descriptor_label, far[:4]))}"
                       f"{', ...' if len(far) > 4 else ''}): "
                       "treat the values with extra care." if far else ""))

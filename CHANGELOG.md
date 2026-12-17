@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 (2026-12-17)
+
+The version described in the pydemi paper. The descriptors are unchanged: `featurize`
+returns the same 54 values as in 0.4.0.
+
+- **Property models on 25 descriptors**: the shipped bundle (`properties_v2.json.xz`) holds
+  the models of the paper, which read 25 of the 54 descriptors (the 54 without the redundant
+  ones, pairs that rank the materials almost identically). `props.predict` still takes the
+  full dict from `featurize` and reads the 25 it needs; `props.load().features` lists them.
+  The models are trained on the split of the paper (train 4,908 / validation 546 / test 605;
+  the test set is that of the ChargE3Net density model), so the stored test scores, the
+  parity plots and the dataset match (a material may now be in another split, e.g. GaAs,
+  mp-2534, is a training material) change with them. Test R² of the regressions 0.82 to 0.96;
+  is_metal ROC-AUC 0.99, is_gap_direct 0.72.
+- Graphical interface: the warning about descriptors outside the training range uses the
+  singular for one descriptor.
+- Documentation website (Sphinx + Furo) on GitHub Pages: tutorials, the descriptor reference
+  and the change log.
+
 ## 0.4.0 (2026-11-21)
 
 - **54 descriptors**: `fisher_information` is removed (breaking). It needed two cut-offs of its
